@@ -381,17 +381,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// ── Contact form (Web3Forms AJAX submit) ──
+// ── Contact form (Web3Forms AJAX submit + success pop-up) ──
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('contactForm');
   if (!form) return;
-  const status = document.getElementById('contactFormStatus');
   const btn = document.getElementById('contactSubmitBtn');
+  const modal = document.getElementById('contactSuccessModal');
+  const closeBtn = document.getElementById('contactSuccessClose');
   const originalBtn = btn ? btn.innerHTML : '';
+
+  const closeModal = () => {
+    if (modal) modal.classList.add('d-none');
+    form.reset(); // form is empty after closing
+  };
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.classList.contains('d-none')) closeModal();
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (status) { status.className = 'alert d-none'; status.textContent = ''; }
     if (btn) { btn.disabled = true; btn.innerHTML = 'Sending... <i class="bi bi-hourglass-split ms-2"></i>'; }
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -400,20 +410,10 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify(Object.fromEntries(new FormData(form)))
       });
       const data = await res.json();
-      if (data.success) {
-        form.reset();
-        if (status) {
-          status.className = 'alert alert-success';
-          status.textContent = 'Thank you! Your message has been sent successfully. I will reply soon.';
-        }
-      } else {
-        throw new Error(data.message || 'Submission failed');
-      }
+      if (!data.success) throw new Error(data.message || 'Submission failed');
+      if (modal) modal.classList.remove('d-none'); // show pop-up, no page change
     } catch (err) {
-      if (status) {
-        status.className = 'alert alert-danger';
-        status.textContent = 'Sorry, your message could not be sent. Please email me directly at ashikahamed86@gmail.com.';
-      }
+      alert('Sorry, your message could not be sent. Please email me directly at ashikahamed86@gmail.com.');
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = originalBtn; }
     }
