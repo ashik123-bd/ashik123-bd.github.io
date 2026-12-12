@@ -993,6 +993,8 @@
             <form action="https://api.web3forms.com/submit" method="POST" id="contactForm">
               <!-- Replace YOUR_ACCESS_KEY_HERE with your Access Key from web3forms.com -->
               <input type="hidden" name="access_key" value="10076fe8-565a-4dd0-b92a-ab60e06e95db">
+              <input type="hidden" name="from_name" value="Portfolio Contact Form">
+              <input type="checkbox" name="botcheck" class="d-none" style="display:none" tabindex="-1" autocomplete="off">
               
               <div class="row g-4">
                 <div class="col-md-6">
@@ -1010,8 +1012,11 @@
                   <textarea name="message" class="form-control custom-input" rows="5" placeholder="Your Message"
                     aria-label="Your Message" required></textarea>
                 </div>
+                <div class="col-12">
+                  <div id="contactFormStatus" class="alert d-none" role="alert"></div>
+                </div>
                 <div class="col-12 text-end mt-4">
-                  <button type="submit" class="btn btn-primary-glow btn-lg px-5">
+                  <button type="submit" id="contactSubmitBtn" class="btn btn-primary-glow btn-lg px-5">
                     Send Message <i class="bi bi-send ms-2"></i>
                   </button>
                 </div>
